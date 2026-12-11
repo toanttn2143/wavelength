@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A free music player: search, stream and play your own music.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Wavelength">
+<meta name="theme-color" content="#0b0e1c">
+<title>Wavelength</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232ee6c5'/%3E%3Cstop offset='1' stop-color='%237b5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%230d1021'/%3E%3Cpath d='M4 16q3-10 6 0t6 0 6 0 6 0' fill='none' stroke='url(%23g)' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/styles.css?v=3">
+</head>
+<body>
+<div class="app" id="app">
+
+  <aside class="sidebar" id="sidebar" aria-label="Primary">
+    <a class="brand" href="#/home" aria-label="Wavelength home">
+      <svg class="brand-logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="wlg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#2ee6c5"/>
+            <stop offset="1" stop-color="#7b5cff"/>
+          </linearGradient>
+        </defs>
+        <path d="M2.5 18q3.2-11 6.500 0t6.500 0 6.500 0 6.500 0" fill="none" stroke="url(#wlg)" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+        <path d="M2.5 14q3.2-11 6.500 0t6.500 0 6.500 0 6.500 0" fill="none" stroke="url(#wlg)" stroke-width="3.200" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name label">Wavelength</span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a class="nav-item" data-route="home" href="#/home"><span class="nav-ic" data-icon="home"></span><span class="label">Home</span></a>
+      <a class="nav-item" data-route="search" href="#/search"><span class="nav-ic" data-icon="search"></span><span class="label">Search</span></a>
+      <a class="nav-item" data-route="discover" href="#/discover"><span class="nav-ic" data-icon="compass"></span><span class="label">Discover</span></a>
+      <a class="nav-item" data-route="library" href="#/library/songs"><span class="nav-ic" data-icon="library"></span><span class="label">Library</span></a>
+    </nav>
+
+    <div class="side-sep"></div>
+
+    <nav class="nav" aria-label="Collections">
+      <a class="nav-item" data-route="liked" href="#/liked"><span class="tile liked-tile" data-icon="heart"></span><span class="label">Liked Songs</span></a>
+      <div class="side-label label">Playlists</div>
+      <button class="nav-item" id="newPlaylistBtn" type="button"><span class="tile plus-tile" data-icon="plus"></span><span class="label">New playlist</span></button>
+    </nav>
+    <div class="pl-list" id="plList"></div>
+
+    <button class="btn primary add-music" id="addMusicBtn" type="button"><span data-icon="plus"></span><span class="label">Add music</span></button>
+    <button class="nav-item settings-btn" id="settingsBtn" type="button" title="Settings"><span class="nav-ic" data-icon="gear"></span><span class="label">Settings</span></button>
+  </aside>
+
+  <main class="main" id="main">
+    <div class="topbar">
+      <button class="icon-btn round" id="backBtn" type="button" aria-label="Back" data-icon="chevL"></button>
+      <button class="icon-btn round" id="fwdBtn" type="button" aria-label="Forward" data-icon="chevR"></button>
+      <span class="spacer"></span>
+      <button class="btn ghost small" id="topAddBtn" type="button"><span data-icon="plus"></span>Add music</button>
+    </div>
+    <div class="view" id="view"></div>
+  </main>
+
+  <aside class="queue-panel" id="queuePanel" aria-label="Queue"></aside>
+
+  <footer class="bar" id="bar">
+    <div class="bar-left">
+      <div class="bar-art" id="barArt"></div>
+      <div class="bar-meta">
+        <div class="bar-title" id="barTitle">Nothing playing</div>
+        <a class="bar-artist" id="barArtist"></a>
+      </div>
+      <button class="icon-btn like-btn" id="barLike" type="button" aria-label="Like" data-icon="heart"></button>
+    </div>
+
+    <div class="bar-center">
+      <div class="controls">
+        <button class="icon-btn toggle" id="shuffleBtn" type="button" aria-label="Shuffle" title="Shuffle" data-icon="shuffle"></button>
+        <button class="icon-btn" id="prevBtn" type="button" aria-label="Previous" title="Previous" data-icon="prev"></button>
+        <button class="play-btn" id="playBtn" type="button" aria-label="Play" title="Play / Pause (Space)" data-icon="play"></button>
+        <button class="icon-btn" id="nextBtn" type="button" aria-label="Next" title="Next" data-icon="next"></button>
+        <button class="icon-btn toggle" id="repeatBtn" type="button" aria-label="Repeat" title="Repeat" data-icon="repeat"></button>
+      </div>
+      <div class="seek">
+        <span class="time" id="tCur">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" step="1" value="0" aria-label="Seek">
+        <span class="time" id="tDur">0:00</span>
+      </div>
+    </div>
+
+    <div class="bar-right">
+      <button class="icon-btn toggle" id="queueBtn" type="button" aria-label="Queue" title="Queue" aria-pressed="false" data-icon="queue"></button>
+      <div class="vol">
+        <button class="icon-btn" id="muteBtn" type="button" aria-label="Mute" title="Mute (M)" data-icon="volume"></button>
+        <input type="range" id="vol" min="0" max="100" step="1" value="80" aria-label="Volume">
+      </div>
+    </div>
+  </footer>
+</div>
+
+<div class="yt-card" id="ytCard" aria-label="Video player">
+  <div class="yt-head"><span class="yt-label">Now streaming</span><span class="spacer"></span>
+    <button class="icon-btn" id="ytMin" type="button" aria-label="Minimize video" title="Minimize" data-icon="minimize"></button>
+    <button class="icon-btn" id="ytBig" type="button" aria-label="Expand video" title="Expand" data-icon="expand"></button>
+  </div>
+  <div class="yt-body"><div id="yt-player-host"></div></div>
+</div>
+<div id="dropOverlay" class="drop-overlay" aria-hidden="true">
+  <div class="drop-card">
+    <div class="drop-ic" data-icon="note"></div>
+    <div class="drop-title">Drop to add to your library</div>
+    <div class="drop-sub">Audio files and folders are stored privately on this device</div>
+  </div>
+</div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+<input type="file" id="fileInput" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.oga,.opus,.flac,.webm" hidden>
+
+<script src="js/db.js?v=3"></script>
+<script src="js/metadata.js?v=3"></script>
+<script src="js/catalog.js?v=3"></script>
+<script src="js/player.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+</script>
+</body>
+</html>
